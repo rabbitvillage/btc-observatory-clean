@@ -1,0 +1,45 @@
+# Example systemd unit. Adjust WorkingDirectory / ExecStart paths and --port to your own installation.
+[Unit]
+Description=BTC public data observatory (recording only)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=6
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=btc-observatory
+StateDirectoryMode=0700
+WorkingDirectory=/opt/btc-observatory
+ExecStart=/opt/btc-observatory/venv/bin/python /opt/btc-observatory/server.py --data /var/lib/btc-observatory --port 8795 --market-limit 72
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=35
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+MemoryMax=192M
+CPUQuota=25%
+CPUWeight=20
+IOWeight=20
+Nice=10
+TasksMax=64
+LogRateLimitIntervalSec=30
+LogRateLimitBurst=10
+
+[Install]
+WantedBy=multi-user.target

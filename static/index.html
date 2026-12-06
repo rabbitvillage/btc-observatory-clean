@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>比特幣五分鐘行情觀測站</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body>
+<header><a class="brand" href="/"><span class="logo">₿</span><span>五分鐘行情觀測站<small>價格、份數與流動性，隨時間留下紀錄</small></span></a><span class="pill">● 純記錄</span></header>
+<div class="shell">
+<aside><div class="aside-title"><h2>觀測場次</h2><button id="live" class="small">回到最新</button></div><p class="muted" id="timezone"></p><div id="market-list" aria-label="已記錄場次"></div><button id="older" class="wide">載入更早場次</button><div class="storage"><span>資料保存用量</span><strong id="storage">—</strong><p>達容量上限即暫停採集，已存資料保留。</p></div></aside>
+<main>
+<div id="connection" class="connection" role="status">正在連接資料庫…</div>
+<section class="title-row"><div><p class="eyebrow">比特幣・漲／跌二元市場</p><h1 id="market-title">等待第一個盤口</h1><p class="muted" id="market-info">資料從服務啟動後開始累積。</p></div><a id="official" class="button-link" target="_blank" rel="noopener noreferrer" hidden>查看官方盤口 ↗</a></section>
+<div class="metrics">
+<article><label>六十秒平均參考價</label><strong id="reference">—</strong><small id="reference-detail">等待參考行情</small></article>
+<article class="up"><label>漲・最低買入價</label><strong id="up-price">—</strong><small id="up-detail">等待掛單</small></article>
+<article class="down"><label>跌・最低買入價</label><strong id="down-price">—</strong><small id="down-detail">等待掛單</small></article>
+<article><label>此場掛單快照</label><strong id="sample-count">0</strong><small id="coverage">等待資料</small></article>
+</div>
+<section class="panel chart-panel"><div class="panel-heading"><div><h2>比特幣參考走勢</h2><p id="opening">未取得開場參考價，不推填起點。</p></div><div class="legend"><span class="cyan">六十秒平均</span><span class="gray">現貨成交</span><span class="purple">外部推送（若有）</span></div></div><canvas id="reference-chart" aria-label="比特幣平均價與現貨價格時間曲線" role="img"></canvas><p class="chart-note">平均價格來自市場使用的公開參考串流；現貨成交為另一來源，兩者並不相同。</p></section>
+<section class="panel chart-panel"><div class="panel-heading"><div><h2>漲／跌份額價格</h2><p>實線是最低賣價（買入參考），虛線是最高買價（賣出參考）。</p></div><div class="legend"><span class="green">漲</span><span class="red">跌</span></div></div><canvas id="price-chart" aria-label="漲跌份額最佳買賣價時間曲線" role="img"></canvas></section>
+<section class="panel chart-panel"><div class="panel-heading"><div><h2>能買到多少份？</h2><p>用當時的掛單逐層估算，並計入費用。</p></div><div class="tabs" role="group" aria-label="份數圖類型"><button id="mode-budget" aria-pressed="true">預算可買份數</button><button id="mode-depth" aria-pressed="false">掛單深度</button></div></div>
+<div class="controls"><label>虛擬預算（美元）<input id="budget" type="number" min="0.01" max="1000000" step="any" value="1000" required></label><label>相對最佳價格範圍（美分）<input id="band" type="number" min="0" max="99" step="1" value="3" required></label><button id="recalculate">套用並重算</button><p id="quantity-note">估算份數不是實際持倉；每個時間點都以同一筆預算重新計算。</p></div>
+<canvas id="quantity-chart" aria-label="虛擬預算可買份數或掛單深度時間曲線" role="img"></canvas><div class="legend bottom"><span class="green" id="q-up">漲・可買份數</span><span class="red" id="q-down">跌・可買份數</span><span id="q-dash" class="muted" hidden>虛線：可賣出的買單深度</span></div></section>
+<section class="panel inspect"><div class="panel-heading"><div><h2>查看當時的掛單</h2><p id="inspect-time">移動游標或拖曳時間軸，查看同一時點。</p></div><button id="latest-point" class="small">最新快照</button></div><label class="scrub-label">場內時間<input id="scrub" type="range" min="0" max="300" step="1" value="300" aria-label="查看場內第幾秒"></label><div class="table-scroll"><table><thead><tr><th>方向</th><th>最低賣價／份數</th><th>最高買價／份數</th><th>預算可買份數</th><th>估算費用</th><th>未用預算</th><th>最小份數條件</th></tr></thead><tbody id="inspect-body"><tr><td colspan="7">尚無資料</td></tr></tbody></table></div></section>
+<footer><div><strong>只觀測，不交易</strong><p>掛單可能隨時撤走；份數是採集當時的可見數量估算，不保證能成交。缺資料不補線，記錄也不包含任何帳戶或錢包。</p></div><div class="exports"><a id="csv" class="button-link" hidden>匯出表格</a><a id="json" class="button-link" hidden>匯出完整快照</a></div></footer>
+<details class="method"><summary>資料頻率與計算方式</summary><p>掛單約每兩秒採樣一次，保存兩個方向的全部可見價格層；平均參考價使用公開持續推送，現貨成交約每兩秒查詢。這不是逐筆市場事件的完整重播。</p><p>預算曲線使用最低賣價起算，最多走到你設定的價格範圍。費率取自各盤口資料；未知費率時不估算。費用以美元等值估算，實際收費資產和成交分拆可能不同。不足最小份數或預算未用盡會另行顯示。</p><p>參考價格開場線只採用恰好位於場次起點的六十秒平均觀測值。它不是平台最終裁決；未收到該時點就保留缺失。</p><p><a href="https://docs.polymarket.com/market-data/chainlink-twap" target="_blank" rel="noopener noreferrer">官方參考價格說明</a> · <a href="https://docs.polymarket.com/trading/fees" target="_blank" rel="noopener noreferrer">官方費用說明</a></p></details>
+</main></div>
+</body></html>
